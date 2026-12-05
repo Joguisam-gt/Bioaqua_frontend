@@ -1,0 +1,12 @@
+node_modules
+build
+.react-router
+.env
+.env.*
+!.env.example
+test-results
+playwright-report
+e2e
+tests
+.DS_Store
+*.log

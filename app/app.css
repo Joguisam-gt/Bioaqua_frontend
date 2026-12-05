@@ -1,0 +1,187 @@
+@import 'tailwindcss';
+@import '@fontsource/cormorant-garamond/latin-500.css';
+@import '@fontsource/cormorant-garamond/latin-600.css';
+
+/* Jost variable (300–500), solo subset latino y auto-alojada. */
+@font-face {
+  font-family: 'Jost Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 500;
+  src: url('../node_modules/@fontsource-variable/jost/files/jost-latin-wght-normal.woff2')
+    format('woff2-variations');
+}
+
+/*
+ * Dirección C · Editorial premium. Solo modo claro; las secciones oscuras son
+ * bloques de contraste (clase `.dark-surface`), no un dark mode.
+ *
+ * Contraste (WCAG 2.2 AA, texto normal >= 4.5:1):
+ *   foreground #1C1B19 / background #F4EFE6 ........ 15.0
+ *   muted      #6B6151 / background #F4EFE6 ........  5.3  (el #8A7F6C del mockup daba 3.4)
+ *   muted      #6B6151 / surface    #FAF7F1 ........  5.7
+ *   accent     #D8C49A / ink        #1C1B19 ........ 10.1  (solo sobre fondos oscuros)
+ *   accent     #D8C49A / marfil ...................  1.5  (NUNCA como texto sobre marfil)
+ *   muted-dark #A99F8C / ink-surface #262421 .......  5.9
+ *   destructive #9B2C2C / background ...............  6.6
+ *   success     #2F6B3F / background ...............  5.6
+ *   input (borde) #8A7F6C / background .............  3.4  (>= 3:1 para componentes UI)
+ */
+@theme {
+  --color-background: #f4efe6;
+  --color-foreground: #1c1b19;
+  --color-surface: #faf7f1;
+  --color-muted: #6b6151;
+  --color-line: #d9d1c2;
+  --color-input: #8a7f6c;
+  --color-ink: #1c1b19;
+  --color-accent: #d8c49a;
+  --color-ink-surface: #262421;
+  --color-ink-line: #3a3630;
+  --color-ink-foreground: #f4efe6;
+  --color-ink-muted: #a99f8c;
+  --color-destructive: #9b2c2c;
+  --color-success: #2f6b3f;
+  /* Estados sobre fondo oscuro */
+  --color-destructive-on-ink: #e8a6a0;
+  --color-success-on-ink: #7fc796;
+
+  /* Mapeo de las variables que esperan los componentes de shadcn */
+  --color-primary: #1c1b19;
+  --color-primary-foreground: #f4efe6;
+  --color-secondary: #faf7f1;
+  --color-secondary-foreground: #1c1b19;
+  --color-card: #faf7f1;
+  --color-card-foreground: #1c1b19;
+  --color-popover: #faf7f1;
+  --color-popover-foreground: #1c1b19;
+  --color-muted-foreground: #6b6151;
+  --color-accent-foreground: #1c1b19;
+  --color-border: #d9d1c2;
+  --color-ring: #1c1b19;
+
+  --font-display: 'Cormorant Garamond', 'Times New Roman', serif;
+  --font-sans: 'Jost Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Esquinas rectas */
+  --radius: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1.2;
+  --tracking-wide-nav: 0.15em;
+  --tracking-logo: 0.25em;
+}
+
+@layer base {
+  html {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-weight: 300;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    min-height: 100dvh;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    line-height: 1.05;
+  }
+  /* Anillo de foco visible en todos los interactivos */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 3px;
+  }
+  .dark-surface :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline-color: var(--color-accent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility dark-surface {
+  background-color: var(--color-ink);
+  color: var(--color-ink-foreground);
+}
+@utility eyebrow {
+  font-size: var(--text-eyebrow);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 400;
+}
+
+/* Tipografía de contenido editorial (cuerpo de artículos, política de privacidad) */
+.prose-bioaqua {
+  max-width: 42rem;
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.prose-bioaqua > * + * {
+  margin-top: 1.25em;
+}
+.prose-bioaqua :where(h2, h3, h4) {
+  margin-top: 2em;
+  line-height: 1.15;
+}
+.prose-bioaqua h2 {
+  font-size: 1.875rem;
+}
+.prose-bioaqua h3 {
+  font-size: 1.5rem;
+}
+.prose-bioaqua :where(ul, ol) {
+  padding-left: 1.5em;
+}
+.prose-bioaqua ul {
+  list-style: disc;
+}
+.prose-bioaqua ol {
+  list-style: decimal;
+}
+.prose-bioaqua li + li {
+  margin-top: 0.4em;
+}
+.prose-bioaqua a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.prose-bioaqua a:hover {
+  color: var(--color-muted);
+}
+.prose-bioaqua blockquote {
+  border-left: 2px solid var(--color-input);
+  padding-left: 1.25em;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  line-height: 1.4;
+}
+.prose-bioaqua img {
+  max-width: 100%;
+  height: auto;
+}
+.prose-bioaqua strong {
+  font-weight: 500;
+}
+@keyframes bq-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+.skeleton {
+  background: var(--color-line);
+  animation: bq-pulse 1.6s ease-in-out infinite;
+}

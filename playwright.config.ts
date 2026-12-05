@@ -1,0 +1,16 @@
+import { defineConfig, devices } from '@playwright/test';
+
+// Los navegadores NO se instalan solos: ejecutar una vez `npx playwright install chromium`.
+export default defineConfig({
+  testDir: './e2e',
+  fullyParallel: true,
+  reporter: 'list',
+  use: { baseURL: 'http://localhost:4173', trace: 'on-first-retry' },
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  webServer: {
+    command: 'npm run build && npm run preview -- --port 4173',
+    url: 'http://localhost:4173',
+    reuseExistingServer: true,
+    timeout: 120_000,
+  },
+});
