@@ -1,6 +1,6 @@
 # Blueprint de Render para una DEMO del sitio (sitio estático, plan gratuito).
 # Uso: Render → New → Blueprint → elige este repositorio.
-#   VITE_API_URL  = https://bioaqua-api.onrender.com
+#   VITE_API_URL  = https://bioaqua-web-54rr.onrender.com (la API pasa por el proxy /api/* de este sitio)
 #   VITE_SITE_URL = https://bioaqua-web-54rr.onrender.com (URL que asignó Render)
 # Las VITE_* quedan fijas al compilar: si cambias alguna, vuelve a desplegar.
 # Publica la API primero: el build la consulta para prerenderizar los productos (si no responde,
@@ -10,19 +10,23 @@ services:
   - type: web
     name: bioaqua-web
     runtime: static
-    # Las URL van también aquí como respaldo: si la variable falta o está vacía en el panel, el build no falla.
+    # La API se sirve a través de este mismo dominio (rewrite /api/* más abajo): así la cookie de sesión es
+    # de primera parte. onrender.com es sufijo público y, con dominios distintos, Safari y otros navegadores
+    # bloquean la cookie de la API y el login no se mantiene. Las URL se fijan aquí para no depender del panel.
+    # El prerender consulta la API directamente (el proxy aún no existe en el primer deploy).
     buildCommand: >-
       npm ci &&
-      VITE_API_URL="${VITE_API_URL:-https://bioaqua-api.onrender.com}"
-      VITE_SITE_URL="${VITE_SITE_URL:-https://bioaqua-web-54rr.onrender.com}"
-      VITE_TURNSTILE_SITE_KEY="${VITE_TURNSTILE_SITE_KEY:-1x00000000000000000000AA}"
+      VITE_API_URL=https://bioaqua-web-54rr.onrender.com
+      VITE_SITE_URL=https://bioaqua-web-54rr.onrender.com
+      VITE_TURNSTILE_SITE_KEY=1x00000000000000000000AA
+      PRERENDER_API_URL=https://bioaqua-api.onrender.com
       npm run build
     staticPublishPath: build/client
     envVars:
       - key: NODE_VERSION
         value: "22"
       - key: VITE_API_URL
-        value: https://bioaqua-api.onrender.com
+        value: https://bioaqua-web-54rr.onrender.com
       - key: VITE_SITE_URL
         value: https://bioaqua-web-54rr.onrender.com
       # Clave de sitio de PRUEBA de Cloudflare Turnstile: siempre aprueba, no requiere cuenta.
@@ -32,6 +36,10 @@ services:
     # Render solo reescribe si no existe un archivo en esa ruta: el HTML prerenderizado se sirve tal cual
     # y el resto (panel /admin, productos nuevos) cae al fallback SPA.
     routes:
+      # Proxy a la API (va primero: las reglas se evalúan en orden).
+      - type: rewrite
+        source: /api/*
+        destination: https://bioaqua-api.onrender.com/api/*
       - type: rewrite
         source: /*
         destination: /__spa-fallback.html
