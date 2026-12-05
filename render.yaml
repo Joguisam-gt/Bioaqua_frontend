@@ -1,7 +1,7 @@
 # Blueprint de Render para una DEMO del sitio (sitio estático, plan gratuito).
-# Uso: Render → New → Blueprint → elige este repositorio. Pide dos URL:
-#   VITE_API_URL  = URL de la API en Render, p. ej. https://bioaqua-api.onrender.com
-#   VITE_SITE_URL = URL de este sitio en Render, p. ej. https://bioaqua-web.onrender.com
+# Uso: Render → New → Blueprint → elige este repositorio.
+#   VITE_API_URL  = https://bioaqua-api.onrender.com
+#   VITE_SITE_URL = https://bioaqua-web-54rr.onrender.com (URL que asignó Render)
 # Las VITE_* quedan fijas al compilar: si cambias alguna, vuelve a desplegar.
 # Publica la API primero: el build la consulta para prerenderizar los productos (si no responde,
 # el build no falla y esas páginas se cargan como SPA).
@@ -10,15 +10,21 @@ services:
   - type: web
     name: bioaqua-web
     runtime: static
-    buildCommand: npm ci && npm run build
+    # Las URL van también aquí como respaldo: si la variable falta o está vacía en el panel, el build no falla.
+    buildCommand: >-
+      npm ci &&
+      VITE_API_URL="${VITE_API_URL:-https://bioaqua-api.onrender.com}"
+      VITE_SITE_URL="${VITE_SITE_URL:-https://bioaqua-web-54rr.onrender.com}"
+      VITE_TURNSTILE_SITE_KEY="${VITE_TURNSTILE_SITE_KEY:-1x00000000000000000000AA}"
+      npm run build
     staticPublishPath: build/client
     envVars:
       - key: NODE_VERSION
         value: "22"
       - key: VITE_API_URL
-        sync: false
+        value: https://bioaqua-api.onrender.com
       - key: VITE_SITE_URL
-        sync: false
+        value: https://bioaqua-web-54rr.onrender.com
       # Clave de sitio de PRUEBA de Cloudflare Turnstile: siempre aprueba, no requiere cuenta.
       # Va con TURNSTILE_SECRET=1x0000000000000000000000000000000AA en la API. Sin anti-spam real.
       - key: VITE_TURNSTILE_SITE_KEY
